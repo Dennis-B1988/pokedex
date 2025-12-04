@@ -349,6 +349,7 @@ describe("PokemonPageComponent", () => {
 
     it("should wrap to the last Pokemon of the region if at the first Pokemon", () => {
       component.showPokemonDetails(1);
+      component.showPriorPokemonDetails();
       expect(component.selectedPokemonId()).toBe(151);
     });
 
