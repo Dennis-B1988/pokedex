@@ -5,7 +5,6 @@ import { ActivatedRoute, RouterOutlet } from "@angular/router";
 import { AppComponent } from "./app.component";
 import { PokemonService } from "./core/services/pokemon/pokemon.service"; // Update with correct path
 
-// Mock HeaderComponent as standalone
 @Component({
   selector: "app-header",
   template: "",
@@ -13,7 +12,6 @@ import { PokemonService } from "./core/services/pokemon/pokemon.service"; // Upd
 })
 class MockHeaderComponent {}
 
-// Create a mock PokemonService with signals
 class MockPokemonService {
   pokemons = signal<any[]>([]);
   isLoading = signal<boolean>(false);
@@ -34,38 +32,33 @@ class MockPokemonService {
   currentRegionRange = signal(this.regionRanges["kanto"]);
 
   loadPokemons() {
-    // Mock implementation
   }
 
   changeRegion() {
-    // Mock implementation
   }
 
   getPokemonTypeColors(color: string): string {
-    return "#ff0000cc"; // Mock color return
+    return "#ff0000cc"; 
   }
 
   fetchPokemon() {
-    // Mock implementation
     return { subscribe: () => {} };
   }
 
   fetchPokemonSpecies() {
-    // Mock implementation
     return { subscribe: () => {} };
   }
 
   fetchEvolutionChain() {
-    // Mock implementation
     return { subscribe: () => {} };
   }
 
   getEvolutionChain() {
-    return []; // Mock implementation
+    return [];
   }
 
   isValidRegion() {
-    return true; // Mock implementation
+    return true;
   }
 }
 
@@ -105,22 +98,18 @@ describe("AppComponent", () => {
 
   describe("onScroll", () => {
     it("should set showScrollToTop to true when scrollTop > 200", () => {
-      // Arrange
       component.cardContainer = {
         nativeElement: {
           scrollTop: 250,
         },
       } as any;
 
-      // Act
       component.onScroll();
 
-      // Assert
       expect(component.showScrollToTop).toBeTrue();
     });
 
     it("should set showScrollToTop to false when scrollTop <= 200", () => {
-      // Arrange
       component.cardContainer = {
         nativeElement: {
           scrollTop: 150,
@@ -128,56 +117,43 @@ describe("AppComponent", () => {
       } as any;
       component.showScrollToTop = true;
 
-      // Act
       component.onScroll();
 
-      // Assert
       expect(component.showScrollToTop).toBeFalse();
     });
   });
 
   describe("scrollToTop", () => {
     it("should set scrollTop to 0 when cardContainer exists", () => {
-      // Arrange
       const mockNativeElement = { scrollTop: 500 };
       component.cardContainer = {
         nativeElement: mockNativeElement,
       } as any;
 
-      // Act
       component.scrollToTop();
 
-      // Assert
       expect(mockNativeElement.scrollTop).toBe(0);
     });
 
     it("should not throw error when cardContainer is undefined", () => {
-      // Arrange
       component.cardContainer = undefined as any;
 
-      // Act & Assert
       expect(() => component.scrollToTop()).not.toThrow();
     });
   });
 
   it("should handle scroll events and update showScrollToTop", () => {
-    // Create a more explicit mock that matches exactly what the component expects
     const mockNativeElement = { scrollTop: 0 };
     component.cardContainer = { nativeElement: mockNativeElement } as any;
 
-    // Verify initial state
     expect(component.showScrollToTop).toBeFalse();
 
-    // Directly modify the scrollTop of our mock
     mockNativeElement.scrollTop = 250;
 
-    // Call onScroll to trigger the check
     component.onScroll();
 
-    // Now verify the flag is updated
     expect(component.showScrollToTop).toBeTrue();
 
-    // Test scrolling back to top
     mockNativeElement.scrollTop = 50;
     component.onScroll();
     expect(component.showScrollToTop).toBeFalse();

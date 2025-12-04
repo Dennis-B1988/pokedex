@@ -129,25 +129,19 @@ describe("PokemonService", () => {
 
   describe("loadPokemons", () => {
     it("should load pokemons within a range and update signals", fakeAsync(() => {
-      // Setup spies
       spyOn(service, "fetchPokemon").and.callThrough();
 
-      // Initial state
       expect(service.pokemons()).toEqual([]);
       expect(service.isLoading()).toBeFalse();
 
-      // Call the method
       service.loadPokemons(0, 2);
 
-      // Should be loading
       expect(service.isLoading()).toBeTrue();
 
-      // Should call fetchPokemon for each pokemon in range
       expect(service.fetchPokemon).toHaveBeenCalledWith(1);
       expect(service.fetchPokemon).toHaveBeenCalledWith(2);
       expect(service.fetchPokemon).toHaveBeenCalledWith(3);
 
-      // Respond to requests
       const req1 = httpMock.expectOne(`${environment.pokemonURL}/1`);
       const req2 = httpMock.expectOne(`${environment.pokemonURL}/2`);
       const req3 = httpMock.expectOne(`${environment.pokemonURL}/3`);
@@ -160,10 +154,8 @@ describe("PokemonService", () => {
       req2.flush(mockPokemon2);
       req3.flush(mockPokemon3);
 
-      // Wait for completion
       tick();
 
-      // Should update signals
       expect(service.isLoading()).toBeFalse();
       expect(service.pokemons().length).toBe(3);
       expect(service.pokemons()[0].name).toBe("bulbasaur");
@@ -172,7 +164,6 @@ describe("PokemonService", () => {
     }));
 
     it("should use cached data when available", fakeAsync(() => {
-      // First load to populate cache
       service.loadPokemons(0, 2);
 
       const req1 = httpMock.expectOne(`${environment.pokemonURL}/1`);
@@ -189,50 +180,36 @@ describe("PokemonService", () => {
 
       tick();
 
-      // Reset pokemons signal to test cache
       service.pokemons.set([]);
 
-      // Spy on http requests
       spyOn(service["http"], "get").and.callThrough();
 
-      // Call again with same range
       service.loadPokemons(0, 2);
 
-      // Should use cache and not make http requests
       expect(service["http"].get).not.toHaveBeenCalled();
 
-      // Should restore data from cache
       expect(service.pokemons().length).toBe(3);
       expect(service.pokemons()[0].name).toBe("bulbasaur");
     }));
 
     it("should handle errors when fetching pokemon", fakeAsync(() => {
-      // Create spy BEFORE the test runs to ensure it catches all console.error calls
       const consoleSpy = spyOn(console, "error");
 
-      // Call the method
       service.loadPokemons(0, 0);
 
-      // Should be loading
       expect(service.isLoading()).toBeTrue();
 
-      // Get the request
       const req = httpMock.expectOne(`${environment.pokemonURL}/1`);
 
-      // Force an error response
       req.error(new ErrorEvent("Network error"), {
         status: 500,
         statusText: "Server Error",
       });
 
-      // Allow all pending async operations to complete
       tick(1000);
 
-      // Should finish loading
       expect(service.isLoading()).toBeFalse();
 
-      // Make sure the console.error spy was called
-      // Note: Since we're checking if it was called with ANY arguments, this should work
       expect(consoleSpy).toHaveBeenCalled();
     }));
   });
@@ -264,19 +241,14 @@ describe("PokemonService", () => {
 
   describe("changeRegion", () => {
     it("should update currentRegion signal and load pokemons for that region", () => {
-      // Spy on loadPokemons
       spyOn(service, "loadPokemons");
 
-      // Initial state
       expect(service.currentRegion()).toBe("kanto");
 
-      // Change region
       service.changeRegion("johto");
 
-      // Should update signal
       expect(service.currentRegion()).toBe("johto");
 
-      // Should call loadPokemons with correct range
       expect(service.loadPokemons).toHaveBeenCalledWith(151, 250);
     });
   });
@@ -298,15 +270,12 @@ describe("PokemonService", () => {
 
   describe("currentRegionRange", () => {
     it("should compute current region range based on currentRegion signal", () => {
-      // Initial state (kanto)
       expect(service.currentRegionRange().start).toBe(0);
       expect(service.currentRegionRange().end).toBe(150);
       expect(service.currentRegionRange().title).toBe("Kanto Region");
 
-      // Change region
       service.currentRegion.set("johto");
 
-      // Should update computed value
       expect(service.currentRegionRange().start).toBe(151);
       expect(service.currentRegionRange().end).toBe(250);
       expect(service.currentRegionRange().title).toBe("Johto Region");

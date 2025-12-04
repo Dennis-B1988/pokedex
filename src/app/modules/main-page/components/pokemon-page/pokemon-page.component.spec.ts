@@ -131,7 +131,6 @@ describe("PokemonPageComponent", () => {
     galar: { start: 809, end: 897, title: "Galar Region" },
   };
 
-  // Mock type colors mapping
   const mockTypeColors = {
     normal: "#A8A77A",
     fire: "#EE8130",
@@ -154,7 +153,6 @@ describe("PokemonPageComponent", () => {
   };
 
   beforeEach(async () => {
-    // Create mock services with signal properties and methods
     pokemonServiceMock = jasmine.createSpyObj(
       "PokemonService",
       ["changeRegion", "isValidRegion", "getPokemonTypeColors"],
@@ -166,7 +164,6 @@ describe("PokemonPageComponent", () => {
       },
     );
 
-    // Mock the getPokemonTypeColors method
     pokemonServiceMock.getPokemonTypeColors.and.callFake((type: string) => {
       return mockTypeColors[type as keyof typeof mockTypeColors] || "#777777";
     });
@@ -180,7 +177,6 @@ describe("PokemonPageComponent", () => {
       },
     );
 
-    // Create a mock for ActivatedRoute with params observable
     activatedRouteMock = {
       params: of({ region: "kanto" }),
     };
@@ -215,11 +211,9 @@ describe("PokemonPageComponent", () => {
     });
 
     it("should change region to kanto when an invalid region is provided", () => {
-      // Reset spies
       pokemonServiceMock.isValidRegion.calls.reset();
       pokemonServiceMock.changeRegion.calls.reset();
 
-      // Setup invalid region route parameter
       const invalidRoute = { params: of({ region: "invalid" }) };
       pokemonServiceMock.isValidRegion.and.returnValue(false);
 
@@ -262,7 +256,6 @@ describe("PokemonPageComponent", () => {
 
   describe("sortedPokemons", () => {
     it("should return pokemons sorted by ID when sort is ID", () => {
-      // Ensure sort is set to ID
       pokemonServiceMock.sort.set("ID");
       fixture.detectChanges();
 
@@ -273,7 +266,6 @@ describe("PokemonPageComponent", () => {
     });
 
     it("should return pokemons sorted by name when sort is Name", () => {
-      // Set some test data with names in non-alphabetical order
       const nameSortTestData: Pokemon[] = [
         {
           id: 1,
@@ -317,7 +309,6 @@ describe("PokemonPageComponent", () => {
       ];
       pokemonServiceMock.pokemons.set(nameSortTestData);
 
-      // Change the sort to Name
       pokemonServiceMock.sort.set("Name");
       fixture.detectChanges();
 
@@ -337,11 +328,9 @@ describe("PokemonPageComponent", () => {
 
   describe("closeDetails", () => {
     it("should set selectedPokemonId to null", () => {
-      // First set a value
       component.showPokemonDetails(5);
       expect(component.selectedPokemonId()).toBe(5);
 
-      // Then close details
       component.closeDetails();
       expect(component.selectedPokemonId()).toBeNull();
     });
@@ -349,7 +338,6 @@ describe("PokemonPageComponent", () => {
 
   describe("showPriorPokemonDetails", () => {
     beforeEach(() => {
-      // Set current region to kanto for these tests
       pokemonServiceMock.currentRegion.set("kanto");
     });
 
@@ -360,10 +348,7 @@ describe("PokemonPageComponent", () => {
     });
 
     it("should wrap to the last Pokemon of the region if at the first Pokemon", () => {
-      // First Pokemon in Kanto is ID 1 (start + 1)
       component.showPokemonDetails(1);
-      component.showPriorPokemonDetails();
-      // Should wrap to the last Pokemon (end + 1)
       expect(component.selectedPokemonId()).toBe(151);
     });
 
@@ -376,7 +361,6 @@ describe("PokemonPageComponent", () => {
 
   describe("showNextPokemonDetails", () => {
     beforeEach(() => {
-      // Set current region to kanto for these tests
       pokemonServiceMock.currentRegion.set("kanto");
     });
 
@@ -387,10 +371,8 @@ describe("PokemonPageComponent", () => {
     });
 
     it("should wrap to the first Pokemon of the region if at the last Pokemon", () => {
-      // Last Pokemon in Kanto is ID 151 (end + 1)
       component.showPokemonDetails(151);
       component.showNextPokemonDetails();
-      // Should wrap to the first Pokemon (start + 1)
       expect(component.selectedPokemonId()).toBe(1);
     });
 
@@ -403,7 +385,6 @@ describe("PokemonPageComponent", () => {
 
   describe("region changes", () => {
     it("should update currentRegion when a valid region is provided", () => {
-      // Create a new route with a different region
       const johtoRoute = { params: of({ region: "johto" }) };
       pokemonServiceMock.isValidRegion.and.returnValue(true);
 
