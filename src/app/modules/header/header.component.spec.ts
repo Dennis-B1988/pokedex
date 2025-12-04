@@ -23,11 +23,9 @@ describe("HeaderComponent", () => {
   let mockSortSignal: WritableSignal<string>;
 
   beforeEach(async () => {
-    // Create writeable signals that we'll spy on later
     mockRegionSignal = signal<RegionKey>("kanto");
     mockSortSignal = signal<string>("ID");
 
-    // Create spy objects for the services and router
     mockPokemonService = jasmine.createSpyObj("PokemonService", [], {
       isLoading: signal(false),
       sort: mockSortSignal,
@@ -120,7 +118,6 @@ describe("HeaderComponent", () => {
     const regionKey: RegionKey = "johto";
     const announceSpy = spyOn<any>(component, "announceChange");
 
-    // Spy on the signal's set method
     const regionSetSpy = spyOn(mockRegionSignal, "set");
 
     component.selectRegion(regionKey);
@@ -146,7 +143,6 @@ describe("HeaderComponent", () => {
     const mockEvent = { value: sortMethod } as MatSelectChange;
     const announceSpy = spyOn<any>(component, "announceChange");
 
-    // Spy on the signal's set method
     const sortSetSpy = spyOn(mockSortSignal, "set");
 
     component.sortPokemon(mockEvent);

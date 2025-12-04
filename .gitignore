@@ -38,6 +38,7 @@ testem.log
 /typings
 push.bat
 .prettierrc
+TODO.md
 
 # System files
 .DS_Store

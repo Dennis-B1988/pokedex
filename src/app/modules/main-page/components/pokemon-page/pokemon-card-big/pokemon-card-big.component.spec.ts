@@ -10,7 +10,6 @@ import { of } from "rxjs";
 import { PokemonService } from "../../../../../core/services/pokemon/pokemon.service";
 import { PokemonCardBigComponent } from "../pokemon-card-big/pokemon-card-big.component";
 
-// Stub data
 const mockPokemon = {
   id: 1,
   name: "bulbasaur",
@@ -84,41 +83,33 @@ describe("PokemonCardBigComponent", () => {
     );
     component = cardDebug.componentInstance;
 
-    // Create mock container element
     mockContainer = document.createElement("div");
     mockContainer.classList.add("detailed-pokemon-card-container");
     spyOn(mockContainer, "focus");
   });
 
   it("should set focus on container after view init", fakeAsync(() => {
-    // Create a spy for querySelector that returns our mock container
     spyOn(
       component["elementRef"].nativeElement,
       "querySelector",
     ).and.returnValue(mockContainer);
 
-    // Create a spy for setAttribute on the renderer
     spyOn(component["renderer"], "setAttribute");
 
-    // Execute ngAfterViewInit
     component.ngAfterViewInit();
 
-    // Verify querySelector was called with the right selector
     expect(
       component["elementRef"].nativeElement.querySelector,
     ).toHaveBeenCalledWith(".detailed-pokemon-card-container");
 
-    // Verify setAttribute was called correctly
     expect(component["renderer"].setAttribute).toHaveBeenCalledWith(
       mockContainer,
       "tabindex",
       "-1",
     );
 
-    // Execute the setTimeout
     tick();
 
-    // Verify focus was called
     expect(mockContainer.focus).toHaveBeenCalled();
   }));
 
